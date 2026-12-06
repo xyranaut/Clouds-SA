@@ -1,0 +1,34 @@
+# Clouds.asi for the PC game (1.0 US), built on every push; a tag makes a
+# release with it and its settings.
+name: build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: write  # (a tag's release)
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (x86)
+        run: |
+          cmake -S . -B build -A Win32
+          cmake --build build --config Release
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p out/Clouds
+          cp build/Release/Clouds.asi Clouds.ini README.md LICENSE out/Clouds/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clouds
+          path: out/Clouds
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}  # (v0.x: not yet tried in the game)
+          files: |
+            build/Release/Clouds.asi
+            Clouds.ini

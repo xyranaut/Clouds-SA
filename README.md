@@ -72,4 +72,4 @@ cmake --build build --config Release
 
 ## Licence
 
-MIT (`LICENSE`).
+MIT + NO CLAUDE (MITNC-1.0, `LICENSE`).
